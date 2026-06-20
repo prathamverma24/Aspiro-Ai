@@ -1,0 +1,6 @@
+{
+  "name": "Aspiro AI Study Optimizer",
+  "description": "An AI-powered, high-precision study planner, syllabus tracker, practice-question generator, and doubt-solving assistant tailored for competitive exams like UPSC, SSC, JEE, NEET, and GATE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
