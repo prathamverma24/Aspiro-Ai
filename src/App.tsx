@@ -694,7 +694,7 @@ export default function App() {
                   🎨
                 </button>
                 {/* Hover Bridge and Panel */}
-                <div className="absolute left-full pl-2 top-0 hidden group-hover:block z-50 animate-fade-in">
+                <div className="absolute left-[34px] pl-3.5 top-0 hidden group-hover:block z-50 animate-fade-in">
                   <div className="bg-[#0b0f19] border border-slate-800 p-2 rounded-xl flex flex-col gap-1 shadow-2xl w-32 shadow-black/80">
                     <p className="text-[8px] font-mono text-slate-500 font-black mb-1 p-0.5 tracking-wider uppercase text-center">AMBIENT MOOD</p>
                     {[
@@ -726,7 +726,7 @@ export default function App() {
                   📐
                 </button>
                 {/* Hover Bridge and Panel */}
-                <div className="absolute left-full pl-2 top-0 hidden group-hover:block z-50 animate-fade-in">
+                <div className="absolute left-[34px] pl-3.5 top-0 hidden group-hover:block z-50 animate-fade-in">
                   <div className="bg-[#0b0f19] border border-slate-800 p-2 rounded-xl flex flex-col gap-1 shadow-2xl w-36 shadow-black/80">
                     <p className="text-[8px] font-mono text-slate-500 font-black mb-1 p-0.5 tracking-wider uppercase text-center">WEB LAYOUT</p>
                     {[
@@ -984,12 +984,12 @@ export default function App() {
             </div>
 
             {/* Middle horizontal tabs */}
-            <div className="flex items-center gap-1 overflow-x-auto max-w-2xl px-2 py-1 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto flex-1 max-w-4xl xl:max-w-5xl px-2 py-1">
               {menuItems.map(item => (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] lg:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     activeTab === item.id 
                       ? 'bg-indigo-650 text-white font-bold shadow-md shadow-indigo-650/20' 
                       : 'hover:bg-slate-950/50 hover:text-white text-slate-400'
