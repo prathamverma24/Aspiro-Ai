@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   Plus, CheckSquare, Layers, Brain, Award, Cpu, AlertTriangle, 
   Flame, Clock, Calendar, Zap, Bell, BookOpen, Quote, 
-  Play, ShieldAlert, LogOut, User, Menu, X, HelpCircle
+  Play, ShieldAlert, LogOut, User, Menu, X, HelpCircle,
+  Sun, Moon
 } from 'lucide-react';
 
 import { Task, UserProfile, Habit, TestReport, Flashcard } from './types';
@@ -79,12 +80,41 @@ const AspiroLogo = ({ className = "w-16 h-16" }: { className?: string }) => (
 );
 
 export default function App() {
+  const [theme, setTheme] = useState<string>(() => {
+    const saved = localStorage.getItem('study_theme_palette');
+    return saved || 'cosmic';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('study_theme_palette', theme);
+    const root = document.documentElement;
+    root.classList.remove('cosmic', 'editorial', 'forest', 'amber-terminal', 'light-mode', 'dark');
+    
+    if (theme === 'editorial') {
+      root.classList.add('editorial', 'light-mode');
+    } else if (theme === 'forest') {
+      root.classList.add('forest', 'dark');
+    } else if (theme === 'amber-terminal') {
+      root.classList.add('amber-terminal', 'dark');
+    } else {
+      root.classList.add('cosmic', 'dark');
+    }
+  }, [theme]);
+
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return localStorage.getItem('study_session_auth') === 'true';
   });
 
   const [activeTab, setActiveTab] = useState<string>("dashboard");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [layoutStyle, setLayoutStyle] = useState<'sidebar' | 'island' | 'focus'>(() => {
+    const saved = localStorage.getItem('study_layout_style');
+    return (saved === 'sidebar' || saved === 'island' || saved === 'focus') ? saved : 'sidebar';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('study_layout_style', layoutStyle);
+  }, [layoutStyle]);
 
   // User details state
   const [profile, setProfile] = useState<UserProfile>(() => {
@@ -179,6 +209,8 @@ export default function App() {
     const saved = localStorage.getItem('study_focus_hours_total');
     return saved ? parseInt(saved) : 180;
   });
+
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState<boolean>(false);
 
   // Simple registration/login form state
   const [authTab, setAuthTab] = useState<"login" | "register">("login");
@@ -323,9 +355,12 @@ export default function App() {
   };
 
   const handleLogout = () => {
-    if (window.confirm("Do you want to log out of your session? Your study data will remain safe in local storage.")) {
-      toggleAuth(false);
-    }
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    toggleAuth(false);
+    setShowLogoutConfirm(false);
   };
 
   // Re-calculate complex efficiency score using the requested dynamic formula!
@@ -639,56 +674,229 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#030712] flex flex-col md:flex-row font-sans text-slate-200">
-      
-      {/* Sidebar navigation */}
-      <aside className="w-full md:w-64 bg-[#080d1a] text-slate-300 md:min-h-screen p-5 shrink-0 flex flex-col justify-between hidden md:flex border-r border-slate-900">
-        <div className="space-y-6">
-          <div className="flex items-center gap-2.5 pb-5 border-b border-solid border-slate-900 select-none">
-            <AspiroLogo className="w-9 h-9" />
-            <div>
-              <h2 className="font-extrabold text-white text-xs uppercase tracking-wider font-display bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Aspiro AI</h2>
-              <p className="text-[9px] text-indigo-400 font-mono">Exam Study Optimizer</p>
+      {layoutStyle === 'focus' && (
+        <aside className="w-20 bg-[#080d1a] text-slate-300 md:min-h-screen p-3 py-5 shrink-0 flex flex-col justify-between hidden md:flex border-r border-slate-900 items-center select-none">
+          <div className="flex flex-col items-center gap-6 w-full">
+            <div className="flex flex-col items-center select-none" title="Aspiro AI Exam Study Optimizer">
+              <AspiroLogo className="w-8 h-8" />
+              <span className="text-[7.5px] font-black text-indigo-400 font-mono mt-1 text-center leading-none">ASPIRO</span>
             </div>
+
+            {/* Quick selectors for Theme Mood & Layout Style in small hover boxes */}
+            <div className="flex flex-col items-center gap-2.5 w-full pt-4 border-t border-slate-900/60">
+              {/* Quick Mood Selector Button */}
+              <div className="relative group">
+                <button 
+                  type="button"
+                  className="w-10 h-10 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-center text-xs transition-all cursor-pointer select-none text-slate-300 hover:text-white" 
+                  title="Quick Study Atmosphere Mood"
+                >
+                  🎨
+                </button>
+                {/* Hover Bridge and Panel */}
+                <div className="absolute left-full pl-2 top-0 hidden group-hover:block z-50 animate-fade-in">
+                  <div className="bg-[#0b0f19] border border-slate-800 p-2 rounded-xl flex flex-col gap-1 shadow-2xl w-32 shadow-black/80">
+                    <p className="text-[8px] font-mono text-slate-500 font-black mb-1 p-0.5 tracking-wider uppercase text-center">AMBIENT MOOD</p>
+                    {[
+                      { id: 'cosmic', label: '🌌 Cosmic' },
+                      { id: 'editorial', label: '📖 Crème' },
+                      { id: 'forest', label: '🌲 Forest' },
+                      { id: 'amber-terminal', label: '⚡ Hacker' }
+                    ].map(t => (
+                      <button 
+                        key={t.id} 
+                        type="button"
+                        onClick={() => setTheme(t.id)} 
+                        className={`text-[10px] text-left p-1.5 rounded-lg transition-all text-slate-305 cursor-pointer ${theme === t.id ? 'bg-indigo-650 text-white font-bold' : 'text-slate-300 hover:text-slate-100 hover:bg-slate-950'}`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Layout alignment Button */}
+              <div className="relative group">
+                <button 
+                  type="button"
+                  className="w-10 h-10 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-center text-xs transition-all cursor-pointer select-none text-slate-300 hover:text-white" 
+                  title="Quick Layout Alignment"
+                >
+                  📐
+                </button>
+                {/* Hover Bridge and Panel */}
+                <div className="absolute left-full pl-2 top-0 hidden group-hover:block z-50 animate-fade-in">
+                  <div className="bg-[#0b0f19] border border-slate-800 p-2 rounded-xl flex flex-col gap-1 shadow-2xl w-36 shadow-black/80">
+                    <p className="text-[8px] font-mono text-slate-500 font-black mb-1 p-0.5 tracking-wider uppercase text-center">WEB LAYOUT</p>
+                    {[
+                      { id: 'sidebar', label: '📁 Classic Nav' },
+                      { id: 'focus', label: '👁️ Zen Icon' },
+                      { id: 'island', label: '🛸 Top Capsule' }
+                    ].map(l => (
+                      <button 
+                        key={l.id} 
+                        type="button"
+                        onClick={() => setLayoutStyle(l.id as any)} 
+                        className={`text-[10px] text-left p-1.5 rounded-lg transition-all text-slate-305 cursor-pointer ${layoutStyle === l.id ? 'bg-indigo-650 text-white font-bold' : 'text-slate-300 hover:text-slate-100 hover:bg-slate-950'}`}
+                      >
+                        {l.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Vertical menu items stack */}
+            <nav className="flex flex-col gap-2 w-full pt-4 border-t border-slate-900/60">
+              {menuItems.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  title={item.label}
+                  className={`w-10 h-10 rounded-xl transition-all cursor-pointer flex items-center justify-center relative group ${
+                    activeTab === item.id 
+                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-650/25 scale-102 font-bold' 
+                      : 'hover:bg-slate-955 hover:text-white text-slate-400'
+                  }`}
+                >
+                  {item.icon}
+                  {/* Tooltip on right hover */}
+                  <span className="absolute left-14 bg-slate-950 border border-slate-800 text-slate-200 text-[10px] font-extrabold px-3 py-1.5 rounded-lg hidden group-hover:inline shadow-xl z-50 whitespace-nowrap animate-fade-in">
+                    {item.label}
+                  </span>
+                </button>
+              ))}
+            </nav>
           </div>
 
-          <nav className="space-y-1 text-xs">
-            {menuItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-lg font-semibold transition-all text-left cursor-pointer ${
-                  activeTab === item.id 
-                    ? 'bg-indigo-600/15 text-indigo-300 border-l-2 border-indigo-500 font-bold shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]' 
-                    : 'hover:bg-slate-950/40 hover:text-white text-slate-400 border-l-2 border-transparent'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        {/* Profile Info & Logout */}
-        <div className="border-t border-slate-900 pt-4 mt-6 flex justify-between items-center bg-slate-950/40 p-2.5 rounded-lg border border-slate-900/50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-xs select-none">
+          {/* Profile Circle with Logout */}
+          <div className="flex flex-col items-center gap-3 pt-4 border-t border-slate-900/60 w-full">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-xs select-none shadow-md" title={`${profile.name} (Studying ${profile.targetExam})`}>
               {profile.name[0]?.toUpperCase() || 'A'}
             </div>
-            <div>
-              <p className="text-[11px] font-black leading-none text-white truncate max-w-[100px]">{profile.name}</p>
-              <p className="text-[9px] font-mono text-indigo-400 mt-1 leading-none truncate max-w-[100px]">{profile.targetExam}</p>
-            </div>
+            <button 
+              onClick={handleLogout}
+              className="text-slate-500 hover:text-rose-400 cursor-pointer p-1.5 hover:bg-slate-950 rounded-xl transition-all"
+              title="Log out study session"
+            >
+              <LogOut size={13} />
+            </button>
           </div>
-          <button 
-            onClick={handleLogout}
-            className="text-slate-500 hover:text-rose-400 cursor-pointer p-1.5 hover:bg-slate-950 rounded transition-all"
-            title="Log out session"
-          >
-            <LogOut size={14} />
-          </button>
-        </div>
-      </aside>
+        </aside>
+      )}
+
+      {/* 2. CLASSIC LEFT SIDEBAR LAYOUT */}
+      {layoutStyle === 'sidebar' && (
+        <aside className="w-full md:w-64 bg-[#080d1a] text-slate-300 md:min-h-screen p-5 shrink-0 flex flex-col justify-between hidden md:flex border-r border-slate-900 select-none">
+          <div className="space-y-6">
+            <div className="pb-5 border-b border-solid border-slate-900 select-none space-y-4">
+              <div className="flex items-center gap-2.5">
+                <AspiroLogo className="w-9 h-9" />
+                <div>
+                  <h2 className="font-extrabold text-white text-xs uppercase tracking-wider font-display bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Aspiro AI</h2>
+                  <p className="text-[9px] text-indigo-400 font-mono">Exam Study Optimizer</p>
+                </div>
+              </div>
+              
+              {/* The Environment Studio Selector Grid */}
+              <div className="space-y-1.5 pt-1">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500 font-mono flex items-center gap-1.5">
+                  <span>🎨</span> STUDY ENVIRONMENT MOOD
+                </div>
+                <div className="grid grid-cols-4 gap-1 bg-slate-950/30 p-1 rounded-xl border border-slate-800">
+                  {[
+                    { id: 'cosmic', icon: '🌌', label: 'Cosmic', tooltip: 'Cosmic Midnight' },
+                    { id: 'editorial', icon: '📖', label: 'Crème', tooltip: 'Warm Editorial Crème' },
+                    { id: 'forest', icon: '🌲', label: 'Forest', tooltip: 'Nordic Forest Evergreen' },
+                    { id: 'amber-terminal', icon: '⚡', label: 'Hacker', tooltip: 'Cyberpunk Amber Terminal' }
+                  ].map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => setTheme(t.id)}
+                      title={t.tooltip}
+                      className={`p-1.5 py-2.5 rounded-lg cursor-pointer flex flex-col items-center justify-center transition-all select-none ${
+                        theme === t.id
+                          ? 'bg-indigo-600/20 text-indigo-300 font-bold border border-indigo-500/30 shadow-inner scale-102'
+                          : 'bg-slate-950/40 hover:bg-slate-900 border border-transparent text-slate-400 hover:text-slate-100'
+                      }`}
+                    >
+                      <span className="text-sm">{t.icon}</span>
+                      <span className="text-[8px] font-bold mt-0.5 tracking-tighter uppercase">{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* The Layout Selector Grid */}
+              <div className="space-y-1.5 pt-2 border-t border-slate-900/60">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500 font-mono flex items-center gap-1.5">
+                  <span>📐</span> WEB DESIGN LAYOUT
+                </div>
+                <div className="grid grid-cols-3 gap-1 bg-slate-950/30 p-1 rounded-xl border border-slate-800">
+                  {[
+                    { id: 'sidebar', icon: '📁', label: 'Classic', tooltip: 'Traditional Sidebar' },
+                    { id: 'focus', icon: '👁️', label: 'Zen Bar', tooltip: 'Icon Slim Focus Bar' },
+                    { id: 'island', icon: '🛸', label: 'Island', tooltip: 'Floating Top Capsule Dock' }
+                  ].map(l => (
+                    <button
+                      key={l.id}
+                      onClick={() => setLayoutStyle(l.id as any)}
+                      title={l.tooltip}
+                      className={`p-1 py-1.5 rounded-lg cursor-pointer flex flex-col items-center justify-center transition-all select-none ${
+                        layoutStyle === l.id
+                          ? 'bg-indigo-600/25 text-indigo-300 font-bold border border-indigo-500/35 shadow-inner'
+                          : 'bg-slate-950/40 hover:bg-slate-900 border border-transparent text-slate-400 hover:text-slate-100'
+                      }`}
+                    >
+                      <span className="text-sm">{l.icon}</span>
+                      <span className="text-[8px] font-bold mt-0.5 tracking-tighter uppercase">{l.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <nav className="space-y-1 text-xs">
+              {menuItems.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-lg font-semibold transition-all text-left cursor-pointer ${
+                    activeTab === item.id 
+                      ? 'bg-indigo-600/15 text-indigo-300 border-l-2 border-indigo-500 font-bold shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]' 
+                      : 'hover:bg-slate-950/40 hover:text-white text-slate-400 border-l-2 border-transparent'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          {/* Profile Info & Logout */}
+          <div className="border-t border-slate-900 pt-4 mt-6 flex justify-between items-center bg-slate-950/40 p-2.5 rounded-lg border border-slate-900/50">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-xs select-none">
+                {profile.name[0]?.toUpperCase() || 'A'}
+              </div>
+              <div>
+                <p className="text-[11px] font-black leading-none text-white truncate max-w-[100px]">{profile.name}</p>
+                <p className="text-[9px] font-mono text-indigo-400 mt-1 leading-none truncate max-w-[100px]">{profile.targetExam}</p>
+              </div>
+            </div>
+            <button 
+              onClick={handleLogout}
+              className="text-slate-500 hover:text-rose-400 cursor-pointer p-1.5 hover:bg-slate-950 rounded transition-all"
+              title="Log out session"
+            >
+              <LogOut size={14} />
+            </button>
+          </div>
+        </aside>
+      )}
 
       {/* Mobile view responsive header */}
       <header className="md:hidden bg-[#080d1a] border-b border-slate-900 px-4 py-3 flex justify-between items-center text-slate-200">
@@ -696,12 +904,24 @@ export default function App() {
           <AspiroLogo className="w-7 h-7" />
           <h2 className="font-extrabold text-xs uppercase tracking-widest text-white font-display">Aspiro AI</h2>
         </div>
-        <button 
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-1 hover:bg-slate-900 rounded"
-        >
-          {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <select
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+            className="bg-slate-950/80 border border-slate-800 text-[10px] font-bold uppercase py-1 px-1.5 rounded-lg text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="cosmic">🌌 Cosmic</option>
+            <option value="editorial">📖 Crème</option>
+            <option value="forest">🌲 Forest</option>
+            <option value="amber-terminal">⚡ Hacker</option>
+          </select>
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-1 hover:bg-slate-900 rounded cursor-pointer"
+          >
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer Menu Grid */}
@@ -724,11 +944,107 @@ export default function App() {
               </button>
             ))}
           </div>
+          {/* Mobile Profile & Logout Row */}
+          <div className="border-t border-slate-900 mt-4 pt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-xs select-none">
+                {profile.name[0]?.toUpperCase() || 'A'}
+              </div>
+              <div>
+                <p className="text-[11px] font-black leading-none text-white truncate max-w-[120px]">{profile.name}</p>
+                <p className="text-[9px] font-mono text-indigo-400 mt-1 leading-none truncate max-w-[120px]">{profile.targetExam}</p>
+              </div>
+            </div>
+            <button 
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setShowLogoutConfirm(true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg cursor-pointer transition-all border border-rose-500/15"
+            >
+              <LogOut size={12} />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       )}
 
       {/* Primary Workspace View Area */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+        {/* Floating responsive top capsule bar on desktop when floating island is active */}
+        {layoutStyle === 'island' && (
+          <header id="floating-island-bar" className="hidden md:flex bg-[#080d1a] border border-slate-800 rounded-2xl p-3 justify-between items-center shadow-2xl mb-8 gap-4 mt-2 max-w-7xl mx-auto w-full select-none animate-fade-in animate-duration-300">
+            {/* Brand on the left */}
+            <div className="flex items-center gap-2.5 shrink-0 px-2 select-none">
+              <AspiroLogo className="w-8 h-8 shrink-0" />
+              <div>
+                <h2 className="font-extrabold text-white text-xs uppercase tracking-wider font-display bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 leading-none">Aspiro AI</h2>
+                <span className="text-[8.5px] text-indigo-400 font-mono mt-0.5 block leading-none">Exam study optimizer</span>
+              </div>
+            </div>
+
+            {/* Middle horizontal tabs */}
+            <div className="flex items-center gap-1 overflow-x-auto max-w-2xl px-2 py-1 scrollbar-none">
+              {menuItems.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                    activeTab === item.id 
+                      ? 'bg-indigo-650 text-white font-bold shadow-md shadow-indigo-650/20' 
+                      : 'hover:bg-slate-950/50 hover:text-white text-slate-400'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Right environment switches and avatar */}
+            <div className="flex items-center gap-2.5 shrink-0 px-2 border-l border-slate-900/60 pl-4">
+              {/* Theme choice selector */}
+              <select
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                className="bg-slate-950/80 border border-slate-800 text-[10px] font-bold uppercase py-1.5 px-2 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                title="Aspirant Study Atmosphere"
+              >
+                <option value="cosmic">🌌 Cosmic</option>
+                <option value="editorial">📖 Crème</option>
+                <option value="forest">🌲 Forest</option>
+                <option value="amber-terminal">⚡ Hacker</option>
+              </select>
+
+              {/* Layout Alignment choice */}
+              <select
+                value={layoutStyle}
+                onChange={(e) => setLayoutStyle(e.target.value as any)}
+                className="bg-slate-950/80 border border-slate-800 text-[10px] font-bold uppercase py-1.5 px-2 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                title="Web Design Structure"
+              >
+                <option value="sidebar">📁 Classic</option>
+                <option value="focus">👁️ Zen Bar</option>
+                <option value="island">🛸 Island</option>
+              </select>
+
+              {/* User badge */}
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-850">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-xs select-none">
+                  {profile.name[0]?.toUpperCase() || 'A'}
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="text-slate-500 hover:text-rose-400 cursor-pointer p-1.5 hover:bg-slate-950 rounded-xl transition-all"
+                  title="Logout Session"
+                >
+                  <LogOut size={13} />
+                </button>
+              </div>
+            </div>
+          </header>
+        )}
+
         {activeTab === "dashboard" && (
           <DashboardView 
             profile={profile} 
@@ -747,6 +1063,7 @@ export default function App() {
             onUpdateStatus={handleUpdateStatus} 
             onDeleteTask={handleDeleteTask}
             onAddFocusMinutes={handleAddFocusMinutes} 
+            targetExam={profile.targetExam}
           />
         )}
 
@@ -802,6 +1119,7 @@ export default function App() {
             onAddFlashcard={handleAddFlashcard} 
             onUpdateFlashcard={handleUpdateFlashcard} 
             onDeleteFlashcard={handleDeleteFlashcard} 
+            targetExam={profile.targetExam}
           />
         )}
 
@@ -815,6 +1133,39 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Beautiful Custom Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div id="logout-confirm-modal" className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 backdrop-blur-md animate-fade-in p-4">
+          <div className="bg-[#0b0f19]/95 border border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl shadow-rose-500/5 text-center">
+            <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mx-auto select-none">
+              <LogOut size={20} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-bold text-slate-100 text-lg font-display">Confirm Logout</h3>
+              <p className="text-xs text-slate-400 leading-normal">
+                Are you sure you want to log out of your session? Your study progress and custom stats will remain safe in local storage.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 py-2 text-xs font-bold text-slate-400 hover:text-slate-200 hover:bg-slate-900 rounded-xl border border-slate-800 cursor-pointer transition-all h-10"
+              >
+                Go Back
+              </button>
+              <button
+                type="button"
+                onClick={confirmLogout}
+                className="flex-1 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl shadow-lg shadow-rose-600/10 cursor-pointer transition-all h-10"
+              >
+                Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -1,16 +1,25 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Lora", Georgia, serif;
+}
+
+/* Smoother transition rules across all themes */
+* {
+  transition-property: background-color, border-color, text-decoration-color, fill, stroke, transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 250ms;
 }
 
 html, body {
   background-color: #030712;
   color: #f3f4f6;
   font-family: var(--font-sans);
+  scroll-behavior: smooth;
 }
 
 /* Scrollbar tweaks for Elegant Dark theme */
@@ -27,4 +36,391 @@ html, body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #374151;
+}
+
+/* ==========================================================================
+   🎨 1. WARM EDITORIAL THEME (editorial) - High contrast crème paper
+   ========================================================================== */
+.editorial {
+  background-color: #faf9f6 !important;
+}
+
+.editorial body {
+  background-color: #faf9f6 !important;
+  color: #1e293b !important;
+}
+
+/* Overriding hardcoded background elements */
+.editorial .bg-\[\#030712\],
+.editorial .bg-slate-950,
+.editorial .bg-slate-950\/80,
+.editorial .bg-slate-950\/60,
+.editorial .bg-slate-950\/40 {
+  background-color: #e5e5e0 !important;
+}
+
+/* Sidebar structure */
+.editorial .bg-\[\#080d1a\],
+.editorial header.md\:hidden {
+  background-color: #fcfbfa !important;
+  border-color: #e7e5e4 !important;
+}
+
+/* General containers & cards */
+.editorial .bg-\[\#0b0f19\],
+.editorial .bg-\[\#0b0f19\]\/95,
+.editorial .bg-\[\#0b0f19\]\/70,
+.editorial .bg-slate-900,
+.editorial .bg-slate-900\/80,
+.editorial .bg-slate-900\/55,
+.editorial .bg-slate-950\/50 {
+  background-color: #ffffff !important;
+  border-color: #eaebec !important;
+  box-shadow: 0 4px 12px rgba(84, 82, 70, 0.04), 0 2px 4px rgba(0, 0, 0, 0.01) !important;
+}
+
+/* Text adaptation */
+.editorial .text-slate-100,
+.editorial .text-slate-200,
+.editorial .text-slate-300,
+.editorial .text-white,
+.editorial .font-display.text-white,
+.editorial p.text-slate-100,
+.editorial p.text-slate-200,
+.editorial p.text-slate-300 {
+  color: #1c1917 !important;
+}
+
+.editorial .text-slate-400 {
+  color: #57534e !important;
+}
+
+.editorial .text-slate-500 {
+  color: #78716c !important;
+}
+
+/* Border corrections */
+.editorial .border-slate-800,
+.editorial .border-slate-800\/80,
+.editorial .border-slate-800\/85,
+.editorial .border-slate-900,
+.editorial .border-slate-910\/80,
+.editorial .border-indigo-500\/20,
+.editorial .border-indigo-500\/10,
+.editorial .border-indigo-500\/30,
+.editorial .border-slate-805,
+.editorial .border-slate-700\/60,
+.editorial .border-slate-800\/20 {
+  border-color: #e5e5e0 !important;
+}
+
+/* Input Fields & Textareas */
+.editorial input,
+.editorial select,
+.editorial textarea {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+  border-color: #d6d3d1 !important;
+}
+
+/* Specific component nodes */
+.editorial .bg-slate-950\/60 {
+  background-color: #f5f4f0 !important;
+}
+
+.editorial .text-indigo-400,
+.editorial .text-indigo-300,
+.editorial .text-indigo-455,
+.editorial .text-indigo-405 {
+  color: #4f46e5 !important;
+}
+
+.editorial .bg-indigo-600\/15 {
+  background-color: rgba(79, 70, 229, 0.1) !important;
+  color: #4f46e5 !important;
+}
+
+/* Keep dynamic status badges looking high contrast and beautiful */
+.editorial .text-emerald-400 { color: #10b981 !important; }
+.editorial .text-emerald-300 { color: #059669 !important; }
+.editorial .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.12) !important; }
+.editorial .text-rose-400 { color: #ef4444 !important; }
+.editorial .text-amber-400 { color: #d97706 !important; }
+.editorial .text-purple-300 { color: #7c3aed !important; }
+.editorial .bg-purple-500\/15 { background-color: rgba(124, 58, 237, 0.1) !important; }
+
+/* Keep white text white on strong colored background buttons */
+.editorial .bg-indigo-600 *,
+.editorial .bg-indigo-600,
+.editorial .bg-gradient-to-r *,
+.editorial .bg-gradient-to-r,
+.editorial button.bg-indigo-600,
+.editorial button.bg-gradient-to-r,
+.editorial button.bg-indigo-650 {
+  color: #ffffff !important;
+}
+
+/* Modals overlays */
+.editorial .fixed.bg-slate-950\/85,
+.editorial .fixed.bg-slate-950\/95 {
+  background-color: rgba(250, 249, 246, 0.95) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Tweak scrollbars for editorial mode */
+.editorial ::-webkit-scrollbar-track {
+  background: #faf9f6;
+}
+.editorial ::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+}
+.editorial ::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+
+/* ==========================================================================
+   🌲 2. NORDIC FOREST THEME (forest) - Refreshing evergreen deep study
+   ========================================================================== */
+.forest {
+  background-color: #060d0c !important;
+}
+
+.forest body {
+  background-color: #060d0c !important;
+  color: #e2e8f0 !important;
+}
+
+/* Overriding hardcoded background elements */
+.forest .bg-\[\#030712\],
+.forest .bg-slate-950,
+.forest .bg-slate-950\/80,
+.forest .bg-slate-950\/60,
+.forest .bg-slate-950\/40 {
+  background-color: #040908 !important;
+}
+
+/* Sidebar structure */
+.forest .bg-\[\#080d1a\],
+.forest header.md\:hidden {
+  background-color: #0a1413 !important;
+  border-color: #142826 !important;
+}
+
+/* General containers & cards */
+.forest .bg-\[\#0b0f19\],
+.forest .bg-\[\#0b0f19\]\/95,
+.forest .bg-\[\#0b0f19\]\/70,
+.forest .bg-slate-900,
+.forest .bg-slate-900\/80,
+.forest .bg-slate-900\/55,
+.forest .bg-slate-950\/50 {
+  background-color: #0d1e1c !important;
+  border-color: #1a3c37 !important;
+  box-shadow: 0 4px 20px rgba(4, 9, 8, 0.5) !important;
+}
+
+/* Text adaptation */
+.forest .text-white,
+.forest .font-display.text-white {
+  color: #f1f5f9 !important;
+}
+
+.forest .text-slate-100 { color: #f1f5f9 !important; }
+.forest .text-slate-200 { color: #e2e8f0 !important; }
+.forest .text-slate-300 { color: #cbd5e1 !important; }
+.forest .text-slate-400 { color: #a7f3d0 !important; } /* mint tone */
+.forest .text-slate-500 { color: #6ee7b7 !important; }
+
+/* Border corrections */
+.forest .border-slate-800,
+.forest .border-slate-800\/80,
+.forest .border-slate-800\/85,
+.forest .border-slate-900,
+.forest .border-slate-910\/80,
+.forest .border-indigo-500\/20,
+.forest .border-indigo-500\/10,
+.forest .border-indigo-500\/30,
+.forest .border-slate-805,
+.forest .border-slate-700\/60,
+.forest .border-slate-800\/20 {
+  border-color: #163a34 !important;
+}
+
+/* Input Fields & Textareas */
+.forest input,
+.forest select,
+.forest textarea {
+  background-color: #081211 !important;
+  color: #f1f5f9 !important;
+  border-color: #1a3c37 !important;
+}
+
+/* Conversion of indigo highlights to stunning Emerald / Mint accents */
+.forest .text-indigo-400,
+.forest .text-indigo-350,
+.forest .text-indigo-300,
+.forest .text-indigo-455,
+.forest .text-indigo-405 {
+  color: #10b981 !important;
+}
+
+.forest .bg-indigo-600 {
+  background-color: #059669 !important;
+}
+
+.forest .bg-indigo-600\/15 {
+  background-color: rgba(5, 150, 105, 0.15) !important;
+  color: #10b981 !important;
+}
+
+.forest .hover\:text-indigo-400:hover {
+  color: #34d399 !important;
+}
+
+.forest .hover\:bg-indigo-600\/10:hover {
+  background-color: rgba(5, 150, 105, 0.1) !important;
+}
+
+/* Modals overlays */
+.forest .fixed.bg-slate-950\/85,
+.forest .fixed.bg-slate-950\/95 {
+  background-color: rgba(6, 13, 12, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+
+/* ==========================================================================
+   ☣️ 3. CYBERPUNK TERMINAL (amber-terminal) - Pure high contrast gold mono
+   ========================================================================== */
+.amber-terminal {
+  background-color: #000000 !important;
+}
+
+.amber-terminal * {
+  font-family: var(--font-mono) !important;
+}
+
+.amber-terminal body {
+  background-color: #000000 !important;
+  color: #f59e0b !important;
+}
+
+/* Overriding hardcoded background elements */
+.amber-terminal .bg-\[\#030712\],
+.amber-terminal .bg-slate-950,
+.amber-terminal .bg-slate-950\/80,
+.amber-terminal .bg-slate-950\/60,
+.amber-terminal .bg-slate-950\/40 {
+  background-color: #020202 !important;
+}
+
+/* Sidebar structure */
+.amber-terminal .bg-\[\#080d1a\],
+.amber-terminal header.md\:hidden {
+  background-color: #050505 !important;
+  border-color: #f59e0b !important;
+  border-right-width: 2px !important;
+}
+
+/* General containers & cards */
+.amber-terminal .bg-\[\#0b0f19\],
+.amber-terminal .bg-\[\#0b0f19\]\/95,
+.amber-terminal .bg-\[\#0b0f19\]\/70,
+.amber-terminal .bg-slate-900,
+.amber-terminal .bg-slate-900\/80,
+.amber-terminal .bg-slate-900\/55,
+.amber-terminal .bg-slate-950\/50 {
+  background-color: #030303 !important;
+  border-color: #f59e0b !important;
+  border-width: 1px !important;
+  box-shadow: none !important;
+}
+
+/* Matrix style text */
+.amber-terminal .text-white,
+.amber-terminal .font-display.text-white,
+.amber-terminal .text-slate-100,
+.amber-terminal .text-slate-200,
+.amber-terminal .text-slate-350,
+.amber-terminal .text-slate-300 {
+  color: #fbbf24 !important;
+  text-shadow: 0 0 4px rgba(245, 158, 11, 0.3) !important;
+}
+
+.amber-terminal .text-slate-400,
+.amber-terminal .text-slate-500 {
+  color: #d97706 !important;
+}
+
+/* Border corrections */
+.amber-terminal .border-slate-800,
+.amber-terminal .border-slate-800\/80,
+.amber-terminal .border-slate-800\/85,
+.amber-terminal .border-slate-900,
+.amber-terminal .border-slate-910\/80,
+.amber-terminal .border-indigo-500\/20,
+.amber-terminal .border-indigo-500\/10,
+.amber-terminal .border-indigo-500\/30,
+.amber-terminal .border-slate-805,
+.amber-terminal .border-slate-700\/60,
+.amber-terminal .border-slate-800\/20 {
+  border-color: #f59e0b !important;
+}
+
+/* Inputs on terminal */
+.amber-terminal input,
+.amber-terminal select,
+.amber-terminal textarea {
+  background-color: #000000 !important;
+  color: #fbbf24 !important;
+  border-color: #f59e0b !important;
+  border-width: 1px !important;
+}
+
+/* Highlight conversions to Amber */
+.amber-terminal .text-indigo-400,
+.amber-terminal .text-indigo-350,
+.amber-terminal .text-indigo-300,
+.amber-terminal .text-indigo-455,
+.amber-terminal .text-indigo-405 {
+  color: #f59e0b !important;
+}
+
+.amber-terminal .bg-indigo-600 {
+  background-color: #fbbf24 !important;
+  color: #000000 !important;
+}
+
+.amber-terminal .bg-indigo-600 * {
+  color: #000000 !important;
+}
+
+.amber-terminal .bg-indigo-600\/15 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+  color: #f59e0b !important;
+}
+
+
+/* ==========================================================================
+   🧘‍♀️ 4. HUMANIZED RESPONSIVE ELEMENTS & RETREATS
+   ========================================================================== */
+@keyframes breatheIn {
+  0% { transform: scale(1); opacity: 0.65; box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+  50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 40px 14px rgba(99, 102, 241, 0.6); }
+  100% { transform: scale(1); opacity: 0.65; box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.1); }
+}
+
+.breathe-indicator {
+  animation: breatheIn 6s ease-in-out infinite;
+}
+
+/* Warm human quotes card border animation */
+@keyframes borderPulse {
+  0%, 100% { border-color: rgba(99, 102, 241, 0.1); }
+  50% { border-color: rgba(99, 102, 241, 0.35); }
+}
+
+.human-pulsing-border {
+  animation: borderPulse 8s infinite;
 }

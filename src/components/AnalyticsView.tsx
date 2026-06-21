@@ -9,6 +9,7 @@ import {
   ResponsiveContainer, BarChart, Bar, Legend, RadarChart, PolarGrid, 
   PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
+import { SYLLABUS_DATABASE } from '../data/syllabus';
 
 interface AnalyticsProps {
   profile: UserProfile;
@@ -26,50 +27,296 @@ export default function AnalyticsView({
   focusHoursTotal 
 }: AnalyticsProps) {
 
-  // Dynamic Badges calculation engine
-  const badgesEarned = [
-    { 
-      id: "b1", 
-      name: "Bronze Sprout Miner", 
-      desc: "Complete at least 1 study task", 
-      met: tasks.filter(t => t.status === 'completed').length >= 1,
-      color: "from-amber-600 to-amber-800 text-amber-100",
-      icon: "🌱"
-    },
-    { 
-      id: "b2", 
-      name: "Silver Catalyst Log", 
-      desc: "Maintain a study streak of 3+ Days", 
-      met: profile.streakCount >= 3,
-      color: "from-slate-400 to-slate-600 text-slate-100",
-      icon: "🥈"
-    },
-    { 
-      id: "b3", 
-      name: "Syllabus Golden Explorer", 
-      desc: "Reach 60%+ Efficiency target", 
-      met: profile.efficiencyScore >= 60,
-      color: "from-yellow-400 to-amber-500 text-amber-950",
-      icon: "🏆"
-    },
-    { 
-      id: "b4", 
-      name: "Diamond Forest Overlord", 
-      desc: "Log 100+ total focus minutes", 
-      met: focusHoursTotal >= 100,
-      color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
-      icon: "💎"
+  // Load checked subtopics from local storage, just like in SyllabusView
+  const checkedSubtopics = (() => {
+    try {
+      const saved = localStorage.getItem('syllabus_checks');
+      return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      return {};
     }
-  ];
+  })();
 
-  // Subject completion dataset
-  const subjectDistribution = [
-    { name: "Indian Polity", complete: 64, color: "#4f46e5" },
-    { name: "History of India", complete: 48, color: "#06b6d4" },
-    { name: "Global Geography", complete: 35, color: "#10b981" },
-    { name: "Indian Economy", complete: 28, color: "#f59e0b" },
-    { name: "Quant & Aptitude", complete: 72, color: "#ec4899" }
-  ];
+  const currentExam = profile.targetExam || "UPSC CSE";
+
+  // Dynamic Badges calculation engine - Tailored to the selected exam
+  const getTailoredBadges = () => {
+    const hasOneTask = tasks.filter(t => t.status === 'completed').length >= 1;
+    const hasStreak3 = profile.streakCount >= 3;
+    const hasEff60 = profile.efficiencyScore >= 60;
+    const hasFocus100 = focusHoursTotal >= 100;
+
+    if (currentExam === "UPSC CSE") {
+      return [
+        { 
+          id: "b1", 
+          name: "LBSNAA Cadet", 
+          desc: "Complete 1+ IAS/IPS standard preparation task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "🏛️"
+        },
+        { 
+          id: "b2", 
+          name: "Sovereign Administrator", 
+          desc: "Maintain 3+ days consistency streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "📜"
+        },
+        { 
+          id: "b3", 
+          name: "Chanakya's Strategist", 
+          desc: "Achieve 60%+ UPSC study efficiency ratio", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "🎖️"
+        },
+        { 
+          id: "b4", 
+          name: "Steel Frame of India", 
+          desc: "Log 100+ deep focus minutes for UPSC", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "🦁"
+        }
+      ];
+    } else if (currentExam === "GATE Computer Science") {
+      return [
+        { 
+          id: "b1", 
+          name: "Binary Compiler", 
+          desc: "Solve 1+ core logic/architecture task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "💻"
+        },
+        { 
+          id: "b2", 
+          name: "Recursive Master", 
+          desc: "Achieve 3+ days consistency stack", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "🔄"
+        },
+        { 
+          id: "b3", 
+          name: "Turing Overlord", 
+          desc: "Command 60%+ processing efficiency", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "🎛️"
+        },
+        { 
+          id: "b4", 
+          name: "Quantum Supercomputer", 
+          desc: "Log 100+ active execution/focus minutes", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "⚛️"
+        }
+      ];
+    } else if (currentExam === "JEE Main & Advanced") {
+      return [
+        { 
+          id: "b1", 
+          name: "Planck Constant", 
+          desc: "Resolve 1+ physics or calculus task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "☄️"
+        },
+        { 
+          id: "b2", 
+          name: "Entropy Defier", 
+          desc: "Secure 3+ days thermodynamic streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "💥"
+        },
+        { 
+          id: "b3", 
+          name: "IIT Pioneer", 
+          desc: "Scale 60%+ numerical efficiency", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "🎓"
+        },
+        { 
+          id: "b4", 
+          name: "Aerospace Pioneer", 
+          desc: "Secure 100+ deep focus mechanics minutes", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "🛰️"
+        }
+      ];
+    } else if (currentExam === "NEET") {
+      return [
+        { 
+          id: "b1", 
+          name: "DNA Helix Miner", 
+          desc: "Check off 1+ biology/physiology task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "🧬"
+        },
+        { 
+          id: "b2", 
+          name: "Cardiac Synchronizer", 
+          desc: "Maintain 3+ days vital streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "❤️"
+        },
+        { 
+          id: "b3", 
+          name: "AIIMS Resident", 
+          desc: "Hold 60%+ diagnostic efficiency", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "🏥"
+        },
+        { 
+          id: "b4", 
+          name: "Hippocratic Legend", 
+          desc: "Record 100+ medical focus log minutes", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "🩺"
+        }
+      ];
+    } else if (currentExam === "CAT") {
+      return [
+        { 
+          id: "b1", 
+          name: "Wall Street Broker", 
+          desc: "Exhaust 1+ high-yield quantitative/analytical task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "📈"
+        },
+        { 
+          id: "b2", 
+          name: "Venture Catalyst", 
+          desc: "Sustained 3+ days continuous flow streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "🤝"
+        },
+        { 
+          id: "b3", 
+          name: "IIM Maestro", 
+          desc: "Secure 60%+ compound efficiency ratio", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "💼"
+        },
+        { 
+          id: "b4", 
+          name: "Chief Executive", 
+          desc: "Earn 100+ cumulative executive focus minutes", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "👑"
+        }
+      ];
+    } else if (currentExam === "Banking Exams") {
+      return [
+        { 
+          id: "b1", 
+          name: "Ledger Compiler", 
+          desc: "Complete 1+ aptitude or data task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "🏦"
+        },
+        { 
+          id: "b2", 
+          name: "Liquidity Reserve", 
+          desc: "Build 3+ days consistent saving streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "💳"
+        },
+        { 
+          id: "b3", 
+          name: "RBI Sovereign Officer", 
+          desc: "Claim 60%+ processing audit accuracy", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "🪙"
+        },
+        { 
+          id: "b4", 
+          name: "Treasury Governor", 
+          desc: "Audit 100+ deep focus minutes on syllabus", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "💰"
+        }
+      ];
+    } else {
+      // SSC CGL / Default
+      return [
+        { 
+          id: "b1", 
+          name: "Central Inspector", 
+          desc: "Resolve 1+ SSC tier examination task", 
+          met: hasOneTask,
+          color: "from-amber-600 to-amber-800 text-amber-100",
+          icon: "🕵️"
+        },
+        { 
+          id: "b2", 
+          name: "Bureaucratic Constant", 
+          desc: "Preserve 3+ days consistent logging streak", 
+          met: hasStreak3,
+          color: "from-slate-400 to-slate-600 text-slate-100",
+          icon: "📑"
+        },
+        { 
+          id: "b3", 
+          name: "Cabinet Secretariat", 
+          desc: "Establish 60%+ procedural efficiency", 
+          met: hasEff60,
+          color: "from-yellow-400 to-amber-500 text-amber-950",
+          icon: "⭐"
+        },
+        { 
+          id: "b4", 
+          name: "Vigilance Commissioner", 
+          desc: "Accomplish 100+ absolute focus minutes", 
+          met: hasFocus100,
+          color: "from-blue-400 via-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20",
+          icon: "🛡️"
+        }
+      ];
+    }
+  };
+
+  const badgesEarned = getTailoredBadges();
+
+  // Dynamic Subject completion calculation from local storage checkboxes
+  const syllabusSubjects = SYLLABUS_DATABASE[currentExam] || [];
+  const colorsList = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444"];
+
+  const subjectDistribution = syllabusSubjects.map((sub, sIdx) => {
+    let subTotal = 0;
+    let subChecked = 0;
+    sub.topics.forEach(t => {
+      t.subtopics.forEach(st => {
+        subTotal++;
+        if (checkedSubtopics[st]) subChecked++;
+      });
+    });
+    const complete = subTotal > 0 ? Math.round((subChecked / subTotal) * 100) : 0;
+    return {
+      name: sub.name,
+      complete: complete, // Real computed completion percentage!
+      color: colorsList[sIdx % colorsList.length]
+    };
+  });
 
   // Radar scores
   const radarData = [

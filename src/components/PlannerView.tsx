@@ -4,6 +4,7 @@ import {
   Clock, AlertTriangle, AlertCircle, CheckCircle, Tag, RotateCcw
 } from 'lucide-react';
 import { Task } from '../types';
+import { SYLLABUS_DATABASE } from '../data/syllabus';
 
 interface PlannerProps {
   tasks: Task[];
@@ -11,6 +12,7 @@ interface PlannerProps {
   onUpdateStatus: (id: string, status: Task['status']) => void;
   onDeleteTask: (id: string) => void;
   onAddFocusMinutes: (mins: number) => void;
+  targetExam: string;
 }
 
 export default function PlannerView({ 
@@ -18,11 +20,23 @@ export default function PlannerView({
   onAddTask, 
   onUpdateStatus, 
   onDeleteTask,
-  onAddFocusMinutes 
+  onAddFocusMinutes,
+  targetExam
 }: PlannerProps) {
+  const availableSubjects = SYLLABUS_DATABASE[targetExam] || SYLLABUS_DATABASE["UPSC CSE"] || [];
+
   // Task form state
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('Indian Polity & Governance');
+
+  useEffect(() => {
+    if (availableSubjects.length > 0) {
+      const exists = availableSubjects.some(sub => sub.name === subject);
+      if (!exists) {
+        setSubject(availableSubjects[0].name);
+      }
+    }
+  }, [targetExam, availableSubjects, subject]);
   const [topic, setTopic] = useState('');
   const [priority, setPriority] = useState<'high' | 'medium' | 'low'>('medium');
   const [duration, setDuration] = useState(45); // defaulted to standard 45m session
@@ -189,15 +203,11 @@ export default function PlannerView({
                 onChange={(e) => setSubject(e.target.value)}
                 className="w-full border border-slate-800 rounded-lg p-2.5 text-xs bg-slate-950 text-slate-100 outline-hidden focus:border-indigo-500"
               >
-                <option value="Indian Polity & Governance" className="bg-slate-900">Polity & Governance</option>
-                <option value="History of India & National Movement" className="bg-slate-900">History of India</option>
-                <option value="Geography" className="bg-slate-900">Geography & Eco</option>
-                <option value="Indian Economy" className="bg-slate-900">Indian Economy</option>
-                <option value="Quantitative Aptitude" className="bg-slate-900">Quantitative Aptitude</option>
-                <option value="General Intelligence & Reasoning" className="bg-slate-900">Reasoning Ability</option>
-                <option value="Theoretical Computer Science" className="bg-slate-900">Theoretical CS (GATE)</option>
-                <option value="Verbal Ability & Reading Comprehension (VARC)" className="bg-slate-900">VARC (CAT)</option>
-                <option value="Biology (Botany & Zoology)" className="bg-slate-900">Biology (NEET)</option>
+                {availableSubjects.map((sub) => (
+                  <option key={sub.name} value={sub.name} className="bg-slate-900">
+                    {sub.name}
+                  </option>
+                ))}
               </select>
             </div>
 

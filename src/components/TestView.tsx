@@ -8,6 +8,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, 
   ResponsiveContainer, BarChart as RechartsBarChart, Bar, Legend, Cell
 } from 'recharts';
+import { SYLLABUS_DATABASE } from '../data/syllabus';
 
 interface TestProps {
   reports: TestReport[];
@@ -17,8 +18,19 @@ interface TestProps {
 }
 
 export default function TestView({ reports, onAddReport, onDeleteReport, targetExam }: TestProps) {
+  const availableSubjects = SYLLABUS_DATABASE[targetExam] || SYLLABUS_DATABASE["UPSC CSE"] || [];
+
   // Report Logger form state
   const [subject, setSubject] = useState('Indian Polity & Governance');
+
+  useEffect(() => {
+    if (availableSubjects.length > 0) {
+      const exists = availableSubjects.some(sub => sub.name === subject);
+      if (!exists) {
+        setSubject(availableSubjects[0].name);
+      }
+    }
+  }, [targetExam, availableSubjects, subject]);
   const [totalQuestions, setTotalQuestions] = useState(100);
   const [correct, setCorrect] = useState(70);
   const [wrong, setWrong] = useState(20);
@@ -134,14 +146,11 @@ export default function TestView({ reports, onAddReport, onDeleteReport, targetE
                 onChange={(e) => setSubject(e.target.value)}
                 className="w-full border border-slate-800 rounded-lg p-2.5 text-xs bg-slate-950 text-slate-100 outline-hidden focus:border-indigo-500"
               >
-                <option value="Indian Polity & Governance" className="bg-slate-900">Polity & Governance</option>
-                <option value="History of India & National Movement" className="bg-slate-900">History of India</option>
-                <option value="Geography" className="bg-slate-900">Geography</option>
-                <option value="Indian Economy" className="bg-slate-900">Indian Economy</option>
-                <option value="Quantitative Aptitude" className="bg-slate-900">Quantitative Aptitude</option>
-                <option value="General Intelligence & Reasoning" className="bg-slate-900">Reasoning Ability</option>
-                <option value="Theoretical Computer Science" className="bg-slate-900">Theoretical CS (GATE)</option>
-                <option value="Verbal Ability & Reading Comprehension (VARC)" className="bg-slate-900">VARC (CAT)</option>
+                {availableSubjects.map((sub) => (
+                  <option key={sub.name} value={sub.name} className="bg-slate-900">
+                    {sub.name}
+                  </option>
+                ))}
               </select>
             </div>
 
