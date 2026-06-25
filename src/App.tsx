@@ -5,7 +5,6 @@ import {
   Play, ShieldAlert, LogOut, User, Menu, X, HelpCircle,
   Sun, Moon
 } from 'lucide-react';
-import { Analytics } from '@vercel/analytics/react';
 
 import { Task, UserProfile, Habit, TestReport, Flashcard } from './types';
 import DashboardView from './components/DashboardView';
@@ -1024,7 +1023,7 @@ export default function App() {
                 className="bg-slate-950/80 border border-slate-800 text-[10px] font-bold uppercase py-1.5 px-2 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                 title="Web Design Structure"
               >
-                <option value="sidebar">���� Classic</option>
+                <option value="sidebar">📁 Classic</option>
                 <option value="focus">👁️ Zen Bar</option>
                 <option value="island">🛸 Island</option>
               </select>
@@ -1168,7 +1167,6 @@ export default function App() {
         </div>
       )}
 
-      <Analytics />
     </div>
   );
 }
